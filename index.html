@@ -1,0 +1,271 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TvoltG Hub</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#030603">
+<style>
+:root{--bg:#030603;--card:#0a110a;--card2:#101a10;--line:#1d321d;--tx:#d6ffd0;--mu:#78a478;--ac:#39ff14;--ac2:#b6ff00}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background-attachment:fixed;background:radial-gradient(900px 500px at 15% -10%,#39ff1418,transparent),repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px),var(--bg);background-attachment:fixed;color:var(--tx);font:15px/1.5 ui-monospace,"JetBrains Mono",Consolas,"DejaVu Sans Mono",monospace}
+header{padding:48px 24px 16px;max-width:1000px;margin:auto}
+h1{margin:0;font-size:40px;color:var(--ac);text-shadow:0 0 14px #39ff1488,0 0 2px #39ff14;letter-spacing:-1px}
+h1::before{content:"> ";color:var(--ac2)}h1::after{content:"_";animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.sub{color:var(--mu);margin:4px 0 18px}
+#q{width:100%;padding:12px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ac);font:inherit;outline:none}
+#q::placeholder{color:#4f7a4f}#q:focus{border-color:var(--ac);box-shadow:0 0 10px #39ff1444}
+main{max-width:1000px;margin:auto;padding:8px 24px 64px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;transition:.15s}
+.card:hover{border-color:var(--ac);box-shadow:0 0 18px #39ff1426}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ico{width:64px;height:64px;border-radius:10px;background:var(--card2);border:1px solid var(--line);object-fit:contain;padding:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--mu)}
+.info{flex:1 1 280px;min-width:0}.name{font-size:19px;font-weight:700;color:#eaffe6}
+.desc{color:var(--mu);font-size:14px}
+.tags{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 9px;border-radius:4px;background:var(--card2);color:var(--mu)}
+.tag.v{color:var(--ac);border:1px solid #39ff1455}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+a.btn,button.btn{background:var(--ac);color:#031003;border:0;padding:9px 16px;border-radius:6px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;font-size:14px;box-shadow:0 0 12px #39ff1455}
+a.btn:hover{background:var(--ac2)}
+a.btn.alt,button.btn.alt{background:var(--card2);color:var(--tx);border:1px solid var(--line);box-shadow:none}
+a.btn.alt:hover{border-color:var(--ac);color:var(--ac)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--ac);font-weight:700}
+.vlist{max-height:380px;overflow-y:auto;padding-right:6px;margin-top:6px;scrollbar-width:thin;scrollbar-color:var(--ac) var(--card2)}
+.vlist::-webkit-scrollbar{width:8px}.vlist::-webkit-scrollbar-track{background:var(--card2);border-radius:4px}.vlist::-webkit-scrollbar-thumb{background:var(--ac);border-radius:4px}
+.rel{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:8px}
+.rel summary{color:var(--tx)}
+.body{color:var(--mu);font-size:14px;margin:8px 0}.body h4{margin:8px 0 2px;color:var(--ac2)}.body ul{margin:4px 0;padding-left:20px}
+.body code,.notes code{background:#000;color:var(--ac);padding:1px 5px;border-radius:4px}
+.asset{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.asset a{color:var(--ac);text-decoration:none;word-break:break-all}.asset a:hover{text-shadow:0 0 8px var(--ac)}.asset span{color:var(--mu);white-space:nowrap}
+.notes{color:var(--mu);font-size:14px}
+.shots{position:relative;margin-top:14px}.shots .row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--ac) var(--card2);padding-bottom:6px}
+.shots img{height:220px;max-width:85%;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:var(--card2);scroll-snap-align:start;flex:none;cursor:zoom-in}
+.shots .nav{position:absolute;top:50%;transform:translateY(-60%);width:34px;height:34px;border-radius:50%;border:1px solid var(--ac);background:#030603cc;color:var(--ac);font:inherit;font-size:18px;cursor:pointer;z-index:2}
+.shots .nav.l{left:6px}.shots .nav.r{right:6px}
+#lb{position:fixed;inset:0;background:#000000ee;z-index:99;display:none;align-items:center;justify-content:center;touch-action:pan-y}
+#lb.on{display:flex}#lb img{max-width:94vw;max-height:88vh;object-fit:contain;border-radius:8px;box-shadow:0 0 30px #39ff1433;user-select:none}
+#lb button{position:absolute;background:#030603cc;color:var(--ac);border:1px solid var(--ac);border-radius:50%;width:44px;height:44px;font:inherit;font-size:22px;cursor:pointer}
+#lb .x{top:14px;right:14px}#lb .p{left:14px;top:50%;margin-top:-22px}#lb .n{right:14px;top:50%;margin-top:-22px}
+#lb .c{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--mu);font-size:13px}
+footer{max-width:1000px;margin:auto;padding:0 24px 40px;color:var(--mu);font-size:13px;text-align:center}
+.empty{color:var(--mu);text-align:center;padding:40px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+select,.chip{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ac);color:#031003;border-color:var(--ac);font-weight:700}.chip:hover:not(.on),select:hover{border-color:var(--ac)}
+.tag.new{background:var(--ac2);color:#031003;font-weight:700;box-shadow:0 0 10px #b6ff0088}
+.tag.star{color:#ffe14d}
+.card.hl{border-color:var(--ac);box-shadow:0 0 28px #39ff1466}
+.body pre{background:#000;border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;color:var(--ac)}
+.body img{max-width:100%;border-radius:6px;vertical-align:middle}
+.body table{border-collapse:collapse;margin:6px 0}.body td,.body th{border:1px solid var(--line);padding:3px 8px}
+.body blockquote{margin:6px 0;padding-left:10px;border-left:3px solid var(--line)}
+#qm{position:fixed;inset:0;background:#000000ee;z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+#qm.on{display:flex}#qm .box{background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:20px;max-width:340px;width:100%;text-align:center;box-shadow:0 0 30px #39ff1433}
+#qm canvas{width:100%;max-width:280px;height:auto;border-radius:6px;image-rendering:pixelated}
+#qm .u{word-break:break-all;color:var(--mu);font-size:13px;margin:10px 0}#qm h3{margin:0 0 12px;color:var(--ac)}
+@media(max-width:640px){.top{flex-wrap:wrap}.btns{justify-content:flex-start}}
+</style></head><body>
+<header><h1 id="title">TvoltG Hub</h1><div class="sub" id="sub">Loading…</div>
+<input id="q" placeholder="Search apps…">
+<div class="bar"><select id="sort"><option value="def">Sort: Default</option><option value="new">Sort: Newest</option><option value="dl">Sort: Most downloaded</option><option value="az">Sort: A–Z</option></select>
+<span id="chips"></span><button class="chip" id="hubqr" title="QR code for this site">QR</button></div></header>
+<div id="empty" class="empty" hidden></div>
+<main id="list"><div class="empty">Loading…</div></main>
+<footer id="foot"></footer>
+<div id="qm"><div class="box"><h3 id="qt"></h3><div id="qc"></div><div class="u" id="qu"></div><button class="btn" id="qcp">Copy link</button> <button class="btn alt" id="qx">Close</button></div></div>
+<div id="lb"><button class="x">✕</button><button class="p">‹</button><img id="lbi"><button class="n">›</button><div class="c" id="lbc"></div></div>
+<script src="qr.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const size=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const date=d=>d?new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
+function md(t){
+  const code=[];
+  t=String(t).replace(/<!--[\s\S]*?-->/g,'').replace(/```[^\n]*\n([\s\S]*?)```/g,(m,c)=>{code.push(c);return '\u0001'+(code.length-1)+'\u0001'})
+   .replace(/<img[^>]*src="([^"]+)"[^>]*>/gi,'![]($1)').replace(/<br\s*\/?>/gi,'\n').replace(/<\/?[a-z][^>]*>/gi,'');
+  const inl=x=>esc(x).replace(/!\[([^\]]*)\]\((https?:[^)\s]+)[^)]*\)/g,'<img src="$2" alt="$1" loading="lazy">')
+   .replace(/\[((?:[^\[\]]|\[[^\]]*\])+)\]\((https?:[^)\s]+)[^)]*\)/g,'<a href="$2" target="_blank" rel="noopener" style="color:var(--ac)">$1</a>')
+   .replace(/\[([^\]]+)\]\((?!https?:)[^)]*\)/g,'$1')
+   .replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');
+  let out='',list='',tbl=false;
+  const close=()=>{if(list){out+='</'+list+'>';list=''}if(tbl){out+='</table>';tbl=false}};
+  for(const l of t.split('\n')){
+    let m;
+    if(m=l.match(/^\u0001(\d+)\u0001$/)){close();out+='<pre>'+esc(code[m[1]])+'</pre>';continue}
+    if(m=l.match(/^\s*([-*+]|\d+\.)\s+(.*)/)){const k=/\d/.test(m[1])?'ol':'ul';if(list!==k){close();out+='<'+k+'>';list=k}out+='<li>'+inl(m[2])+'</li>';continue}
+    if(/^\s*\|.*\|\s*$/.test(l)){if(/^[\s|:-]+$/.test(l))continue;if(list){close()}if(!tbl){out+='<table>';tbl=true}out+='<tr>'+l.trim().replace(/^\||\|$/g,'').split('|').map(c=>'<td>'+inl(c.trim())+'</td>').join('')+'</tr>';continue}
+    close();
+    if(m=l.match(/^#+\s+(.*)/)){out+='<h4>'+inl(m[1])+'</h4>';continue}
+    if(/^\s*(---+|\*\*\*+)\s*$/.test(l)){out+='<hr style="border:0;border-top:1px solid var(--line)">';continue}
+    if(m=l.match(/^>\s?(.*)/)){out+='<blockquote>'+inl(m[1])+'</blockquote>';continue}
+    out+=l.trim()?inl(l)+'<br>':'';
+  }
+  close();return out;
+}
+let repos=[],last='',open=new Set(),totals={},lastOk=null,RL={},cards={},pend=0,jumpPending=true;
+const PLATS=[['all','All'],['win','Windows'],['android','Android'],['linux','Linux'],['mac','macOS']];
+const EXTP={exe:'win',msi:'win',apk:'android',appimage:'linux',deb:'linux',rpm:'linux',dmg:'mac'};
+const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let plat=ls.get('hub-plat','all'),sortv=ls.get('hub-sort','dl');
+const GH_USER='tuscanvolt-svg',SITE_NAME='TvoltG Hub',SHOW_FORKS=false;
+async function gh(url,ttl){
+  const k='gh:'+url;let c=null;try{c=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+  if(c&&Date.now()-c.t<ttl*1000)return c.d;
+  try{const r=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+    if(r.status===404)throw {nf:1};if(!r.ok)throw 0;const d=await r.json();
+    try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}))}catch(e){}return d}
+  catch(e){if(e&&e.nf)throw e;if(c)return c.d;throw e}
+}
+let LOCAL=null;
+async function localIdx(){if(LOCAL)return LOCAL;try{const j=await (await fetch('repos/index.json?'+Date.now())).json();LOCAL={};for(const k in j)LOCAL[k.toLowerCase()]=j[k]}catch(e){LOCAL={}}return LOCAL}
+async function apiRepos(){
+  let out=[],page=1;
+  while(page<=5){const ch=await gh(`https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=updated&page=${page}`,300);out=out.concat(ch);if(ch.length<100)break;page++}
+  const L=await localIdx();const res=[];
+  for(const r of out){
+    if(r.fork&&!SHOW_FORKS)continue;
+    const li=L[r.name.toLowerCase()]||{icon:null,notes:'',meta:{},files:[],screens:[]};const m=li.meta||{};
+    if(m.hidden)continue;
+    res.push({name:r.name,display_name:m.display_name||r.name,description:m.description||r.description||'',order:m.order??100,html_url:r.html_url,updated:r.pushed_at,stars:r.stargazers_count,language:r.language,icon:li.icon,notes:li.notes||'',files:li.files||[],screens:li.screens||[]});
+  }
+  res.sort((a,b)=>a.order-b.order||a.display_name.toLowerCase().localeCompare(b.display_name.toLowerCase()));
+  return res;
+}
+async function apiReleases(n){
+  const d=await gh(`https://api.github.com/repos/${GH_USER}/${n}/releases?per_page=100`,300);
+  return d.filter(r=>!r.draft).map(r=>({tag:r.tag_name,name:r.name||r.tag_name,body:r.body||'',date:r.published_at,prerelease:!!r.prerelease,url:r.html_url,assets:(r.assets||[]).map(a=>({name:a.name,size:a.size,url:a.browser_download_url,downloads:a.download_count}))}));
+}
+async function apiReadme(n){
+  try{const d=await gh(`https://api.github.com/repos/${GH_USER}/${n}/readme`,600);
+    const b=atob(d.content.replace(/\n/g,''));const t=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));return {text:t,url:d.html_url}}
+  catch(e){if(e&&e.nf)return {text:'',url:''};throw e}
+}
+async function load(){
+  try{
+    const r=await apiRepos();
+    if(!Array.isArray(r))throw 0;
+    lastOk=new Date(); foot();
+    const s=JSON.stringify(r); if(s===last)return; last=s; repos=r; render();
+  }catch(e){ if(!repos.length)$('#list').innerHTML='<div class="empty">Could not reach the server. Retrying…</div>'}
+}
+let LB=[],LI=0;
+function lb(a,i){LB=a;LI=i;$('#lb').classList.add('on');document.body.style.overflow='hidden';lbShow()}
+function lbShow(){$('#lbi').src=LB[LI];$('#lbc').textContent=(LI+1)+' / '+LB.length;const m=LB.length<2?'none':'';$('#lb .p').style.display=m;$('#lb .n').style.display=m}
+function lbGo(d){LI=(LI+d+LB.length)%LB.length;lbShow()}
+function lbClose(){$('#lb').classList.remove('on');document.body.style.overflow=''}
+$('#lb .x').onclick=lbClose;$('#lb .p').onclick=e=>{e.stopPropagation();lbGo(-1)};$('#lb .n').onclick=e=>{e.stopPropagation();lbGo(1)};
+$('#lb').onclick=e=>{if(e.target.id==='lb')lbClose()};
+document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')lbClose();if(e.key==='ArrowLeft')lbGo(-1);if(e.key==='ArrowRight')lbGo(1)});
+let tx=null;$('#lb').addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+$('#lb').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50&&LB.length>1)lbGo(d>0?-1:1)});
+function foot(){
+  const t=Object.values(totals).reduce((a,b)=>a+b,0);
+  $('#foot').textContent=(lastOk?'Last refreshed '+lastOk.toLocaleTimeString():'')+(t?' · '+t.toLocaleString()+' total downloads':'');
+}
+function shots(r){
+  if(!r.screens||!r.screens.length)return'';
+  return `<div class="shots"><button class="nav l" data-d="-1">‹</button><div class="row">${r.screens.map(u=>`<img loading="lazy" src="${u}" data-i="${r.screens.indexOf(u)}">`).join('')}</div><button class="nav r" data-d="1">›</button></div>`;
+}
+function mkChips(){
+  $('#chips').innerHTML=PLATS.map(p=>`<button class="chip${plat===p[0]?' on':''}" data-p="${p[0]}">${p[1]}</button>`).join(' ');
+  $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{plat=b.dataset.p;ls.set('hub-plat',plat);mkChips();view()});
+}
+let vt=0;const viewSoon=()=>{clearTimeout(vt);vt=setTimeout(view,120)};
+function view(){
+  const q=$('#q').value.toLowerCase(),key={};
+  const info=r=>RL[r.name]||{};
+  const rows=repos.filter(r=>(r.display_name+r.description+r.name).toLowerCase().includes(q)&&(plat==='all'||(info(r).plats||[]).includes(plat)));
+  const shown=new Set(rows.map(r=>r.name));
+  const list=[...repos];
+  if(sortv==='new')list.sort((a,b)=>new Date(info(b).date||b.updated)-new Date(info(a).date||a.updated));
+  else if(sortv==='dl')list.sort((a,b)=>(info(b).dl||0)-(info(a).dl||0));
+  else if(sortv==='az')list.sort((a,b)=>a.display_name.localeCompare(b.display_name));
+  for(const r of list){const el=cards[r.name];if(el){el.hidden=!shown.has(r.name);$('#list').appendChild(el)}}
+  $('#sub').textContent=(rows.length===repos.length?repos.length:rows.length+' of '+repos.length)+' project'+(repos.length==1?'':'s');
+  const em=$('#empty');em.hidden=!!rows.length||!repos.length;em.textContent=pend&&plat!=='all'?'Checking releases…':'Nothing found.';
+}
+function render(){
+  $('#list').innerHTML='';cards={};pend=repos.length;
+  for(const r of repos){
+    const el=document.createElement('div');el.className='card';el.id='c-'+r.name;cards[r.name]=el;
+    el.innerHTML=`<div class="top">
+      ${r.icon?`<img class="ico" src="${r.icon}">`:`<div class="ico">📦</div>`}
+      <div class="info"><div class="name">${esc(r.display_name)}</div><div class="desc">${esc(r.description)}</div>
+      <div class="tags"><span class="tag v" data-v>…</span>${r.language?`<span class="tag">${esc(r.language)}</span>`:''}${r.stars>0?`<span class="tag star">★ ${r.stars.toLocaleString()}</span>`:''}<span class="tag">Updated ${date(r.updated)}</span></div></div>
+      <div class="btns" data-b><a class="btn alt" href="${r.html_url}" target="_blank">GitHub</a><button class="btn alt" data-qr title="Share link / QR code">QR</button></div></div>
+      ${shots(r)}<div data-more></div>`;
+    el.querySelector('[data-qr]').onclick=()=>qrShow(r.display_name,location.href.split('#')[0]+'#'+encodeURIComponent(r.name));
+    el.querySelectorAll('.shots img').forEach(im=>im.onclick=()=>lb(r.screens,+im.dataset.i));
+    el.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const w=el.querySelector('.row');w.scrollBy({left:b.dataset.d*w.clientWidth*.8,behavior:'smooth'})});
+    $('#list').appendChild(el); fillReleases(r,el).finally(()=>{if(--pend<=0){view();if(jumpPending){jumpPending=false;goHash()}}else viewSoon()});
+  }
+  view();goHash(true);
+}
+function goHash(quiet){
+  const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();if(!h)return;
+  const r=repos.find(x=>[x.name,x.folder,x.display_name,x.display_name.replace(/\s+/g,'')].some(n=>n.toLowerCase()===h));if(!r)return;
+  if(!quiet&&($('#q').value||plat!=='all')){$('#q').value='';plat='all';mkChips();view()}
+  const el=cards[r.name];if(!el||el.hidden)return;
+  el.scrollIntoView({block:'start',behavior:quiet?'auto':'smooth'});
+  el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2500);
+}
+window.addEventListener('hashchange',()=>goHash());
+function qrShow(title,url){
+  $('#qt').textContent=title;$('#qu').textContent=url;$('#qc').innerHTML='';
+  const c=qrCanvas(url,560);if(c)$('#qc').appendChild(c);else $('#qc').textContent='Link too long for QR';
+  $('#qcp').textContent='Copy link';$('#qcp').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}$('#qcp').textContent='Copied ✓'};
+  $('#qm').classList.add('on');
+}
+$('#qx').onclick=()=>$('#qm').classList.remove('on');
+$('#qm').onclick=e=>{if(e.target.id==='qm')$('#qm').classList.remove('on')};
+$('#hubqr').onclick=()=>qrShow($('#title').textContent,location.href.split('#')[0]);
+$('#sort').value=sortv;$('#sort').onchange=e=>{sortv=e.target.value;ls.set('hub-sort',sortv);view()};
+mkChips();
+async function fillReleases(r,el){
+  let rel=[];try{rel=await apiReleases(r.name)}catch(e){}
+  if(!Array.isArray(rel))rel=[];
+  const latest=rel.find(x=>!x.prerelease)||rel[0];
+  const v=el.querySelector('[data-v]'),b=el.querySelector('[data-b]'),more=el.querySelector('[data-more]');
+  v.textContent=latest?latest.tag:'No releases';
+  const dl=rel.reduce((n,x)=>n+x.assets.reduce((m,a)=>m+a.downloads,0),0);totals[r.name]=dl;foot();
+  const plats=[...new Set(((latest&&latest.assets)||[]).map(a=>EXTP[(a.name.split('.').pop()||'').toLowerCase()]).filter(Boolean))];
+  RL[r.name]={dl,date:latest&&latest.date,plats};
+  if(latest&&latest.date&&Date.now()-new Date(latest.date)<7*864e5)v.insertAdjacentHTML('afterend','<span class="tag new">NEW</span>');
+  if(rel.length)v.parentElement.insertAdjacentHTML('beforeend',`<span class="tag">⬇ ${dl.toLocaleString()} downloads</span>`);
+  if(latest&&latest.assets.length){
+    const T={exe:['Windows EXE'],msi:['Windows MSI'],apk:['Android APK'],zip:['ZIP'],'7z':['7z'],rar:['RAR'],dmg:['macOS DMG'],appimage:['Linux AppImage'],deb:['Linux DEB'],rpm:['Linux RPM']};
+    const ord=['exe','msi','zip','7z','rar','apk','dmg','appimage','deb','rpm'];
+    const ext=a=>(a.name.split('.').pop()||'').toLowerCase();
+    let as=latest.assets.filter(a=>ord.includes(ext(a)));if(!as.length)as=latest.assets.slice(0,1);as=[...as].sort((x,y)=>{const i=ord.indexOf(ext(x)),j=ord.indexOf(ext(y));return (i<0?99:i)-(j<0?99:j)});
+    const dup=e=>as.filter(a=>ext(a)===e).length>1;
+    b.insertAdjacentHTML('afterbegin',as.map(a=>{
+      const e=ext(a),t=T[e]||[e.toUpperCase()||'File'];
+      const label=dup(e)?esc(a.name):esc(t[0]);
+      return `<a class="btn" title="${esc(a.name)} (${size(a.size)})" href="${a.url}">⬇ ${label} <small style="opacity:.7">${esc(latest.tag)}</small></a>`;
+    }).join(''));
+  }
+  let h='';
+  if(rel.length){
+    h+=`<details data-k="v-${r.name}" ${open.has('v-'+r.name)?'open':''}><summary>All versions (${rel.length})</summary><div class="vlist">`;
+    for(const x of rel)h+=`<details class="rel"><summary>${esc(x.name)} <span class="tag">${esc(x.tag)}</span>${x.prerelease?' <span class="tag">pre-release</span>':''} <span class="tag">${date(x.date)}</span></summary>
+      <div class="body">${x.body?md(x.body):'No notes.'}</div>
+      ${x.assets.map(a=>`<div class="asset"><a href="${a.url}">⬇ ${esc(a.name)}</a><span>${size(a.size)} · ${a.downloads} dl</span></div>`).join('')}</details>`;
+    h+='</div></details>';
+  }
+  h+=`<details data-rd="${esc(r.name)}"><summary>README</summary><div class="body" data-rb>Loading…</div></details>`;
+  if(r.notes.trim()) h+=`<details data-k="n-${r.name}" ${open.has('n-'+r.name)?'open':''}><summary>Notes</summary><div class="notes">${md(r.notes)}</div></details>`;
+  if(r.files.length) h+=`<details><summary>Extra files (${r.files.length})</summary>${r.files.map(f=>`<div class="asset"><a href="${f.url}">⬇ ${esc(f.name)}</a><span>${size(f.size)}</span></div>`).join('')}</details>`;
+  more.innerHTML=h;
+  const rd=more.querySelector('[data-rd]');
+  if(rd)rd.addEventListener('toggle',async()=>{if(!rd.open||rd.dataset.done)return;const bx=rd.querySelector('[data-rb]');
+    try{const j=await apiReadme(r.name);if(j.error)throw 0;bx.innerHTML=j.text?md(j.text):'No README in this repo.';rd.dataset.done=1}catch(e){bx.textContent='Could not load README. Try again later.'}});
+  more.querySelectorAll('details[data-k]').forEach(d=>d.addEventListener('toggle',()=>d.open?open.add(d.dataset.k):open.delete(d.dataset.k)));
+}
+$('#q').addEventListener('input',view);
+$('#title').textContent=SITE_NAME;document.title=SITE_NAME;
+load();setInterval(load,60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
