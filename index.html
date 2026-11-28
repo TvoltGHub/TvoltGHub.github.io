@@ -69,6 +69,7 @@ select,.chip{background:var(--card);color:var(--tx);border:1px solid var(--line)
 
 /* ===== FANCY MODE ===== */
 #rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.28}
+@media(pointer:coarse){#bg .g{animation-duration:8s}#bg .o{width:360px;height:360px}.card:hover::after{animation:none}a.btn:not(.alt){animation:none}}
 header,main,footer{position:relative;z-index:1}
 #prog{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 12px var(--ac);transform-origin:0 50%;transform:scaleX(0);z-index:120;pointer-events:none}
 h1{animation:glitch 7s infinite;display:inline-block}
@@ -122,7 +123,7 @@ details[open]>:not(summary){animation:dopen .35s cubic-bezier(.2,.8,.2,1)}
 #bg .b{position:absolute;top:-20%;left:-70%;width:55%;height:140%;background:linear-gradient(100deg,transparent,#39ff1418 45%,#b6ff0022 50%,#39ff1418 55%,transparent);transform:skewX(-18deg);animation:sweep 8s ease-in-out infinite}
 #bg .b.two{animation-delay:-4s;animation-duration:11s;opacity:.6}
 @keyframes sweep{0%{left:-70%}100%{left:130%}}
-#bg .o{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(70px);background:radial-gradient(circle,#39ff1430,transparent 65%);animation:drift 16s ease-in-out infinite alternate}
+#bg .o{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,#39ff1430,transparent 65%);animation:drift 16s ease-in-out infinite alternate}
 #bg .o.a{top:-10%;left:-8%}#bg .o.c{bottom:-15%;right:-10%;animation-duration:21s;background:radial-gradient(circle,#b6ff0026,transparent 65%)}
 @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(18vw,12vh) scale(1.25)}100%{transform:translate(-6vw,26vh) scale(.9)}}
 </style></head><body>
@@ -332,7 +333,7 @@ let _ix=0;
 function intro(el){
   if(RM||!el.animate)return;
   el._born=Date.now();
-  el.animate([{opacity:0,transform:'translateY(30px) scale(.96)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:600,delay:Math.min(_ix++,12)*80,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+  el.animate([{opacity:0,transform:'translateY(30px) scale(.96)'},{opacity:1,transform:'none'}],{duration:600,delay:Math.min(_ix++,12)*80,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
 }
 function view(){
   const L=$('#list'),before=new Map();
@@ -370,12 +371,12 @@ if(!RM){
   // matrix rain
   const cv=document.createElement('canvas');cv.id='rain';document.body.prepend(cv);
   const cx=cv.getContext('2d'),G='01アイウエオカキクケコサシスセソタチツテトナニヌネハヒフヘホマミムメモヤユヨラリルレロワ{}<>/;=+*#$'.split('');
-  let cols=[],fs=16,W=0,H=0,last=0;
+  const MOB=matchMedia('(pointer:coarse)').matches;let cols=[],fs=MOB?22:16,W=0,H=0,last=0;
   const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;cols=Array.from({length:Math.ceil(W/fs)},()=>Math.random()*-60)};
   addEventListener('resize',rs);rs();
   (function tick(t){
     requestAnimationFrame(tick);
-    if(document.hidden||t-last<60)return;last=t;
+    if(document.hidden||t-last<(MOB?110:60))return;last=t;
     cx.globalCompositeOperation='destination-out';cx.fillStyle='rgba(0,0,0,.14)';cx.fillRect(0,0,W,H);
     cx.globalCompositeOperation='source-over';cx.font=fs+'px monospace';
     for(let i=0;i<cols.length;i++){
@@ -387,7 +388,7 @@ if(!RM){
 }
 
 
-(()=>{const bg=document.createElement('div');bg.id='bg';bg.innerHTML='<div class="o a"></div><div class="o c"></div><div class="g"></div><div class="b"></div><div class="b two"></div>';document.body.prepend(bg)})();
+(()=>{const bg=document.createElement('div');bg.id='bg';bg.innerHTML='<div class="o a"></div><div class="o c"></div><div class="g"></div>';document.body.prepend(bg)})();
 load();setInterval(load,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
