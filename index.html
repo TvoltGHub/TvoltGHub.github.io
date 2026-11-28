@@ -115,7 +115,16 @@ details[open]>:not(summary){animation:dopen .35s cubic-bezier(.2,.8,.2,1)}
 #lb button{transition:.2s}#lb button:hover{background:var(--ac);color:#031003;transform:scale(1.12)}
 .card.hl{animation:hlp .8s ease-in-out 3}@keyframes hlp{50%{box-shadow:0 0 44px #39ff14aa}}
 ::selection{background:var(--ac);color:#031003}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#rain{display:none}}
+
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bg .g{position:absolute;inset:-48px;background-image:linear-gradient(#39ff1414 1px,transparent 1px),linear-gradient(90deg,#39ff1414 1px,transparent 1px);background-size:48px 48px;animation:gridmove 5s linear infinite;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%)}
+@keyframes gridmove{to{transform:translate(48px,48px)}}
+#bg .b{position:absolute;top:-20%;left:-70%;width:55%;height:140%;background:linear-gradient(100deg,transparent,#39ff1418 45%,#b6ff0022 50%,#39ff1418 55%,transparent);transform:skewX(-18deg);animation:sweep 8s ease-in-out infinite}
+#bg .b.two{animation-delay:-4s;animation-duration:11s;opacity:.6}
+@keyframes sweep{0%{left:-70%}100%{left:130%}}
+#bg .o{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(70px);background:radial-gradient(circle,#39ff1430,transparent 65%);animation:drift 16s ease-in-out infinite alternate}
+#bg .o.a{top:-10%;left:-8%}#bg .o.c{bottom:-15%;right:-10%;animation-duration:21s;background:radial-gradient(circle,#b6ff0026,transparent 65%)}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(18vw,12vh) scale(1.25)}100%{transform:translate(-6vw,26vh) scale(.9)}}
 </style></head><body>
 <header><h1 id="title">TvoltG Hub</h1><div class="sub" id="sub">Loading…</div>
 <input id="q" placeholder="Search apps…">
@@ -318,7 +327,7 @@ $('#q').addEventListener('input',view);
 $('#title').textContent=SITE_NAME;document.title=SITE_NAME;
 
 /* ===== FANCY MODE JS ===== */
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RM=false;
 let _ix=0;
 function intro(el){
   if(RM||!el.animate)return;
@@ -377,6 +386,8 @@ if(!RM){
   })(0);
 }
 
+
+(()=>{const bg=document.createElement('div');bg.id='bg';bg.innerHTML='<div class="o a"></div><div class="o c"></div><div class="g"></div><div class="b"></div><div class="b two"></div>';document.body.prepend(bg)})();
 load();setInterval(load,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
