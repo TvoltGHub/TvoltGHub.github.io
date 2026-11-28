@@ -141,11 +141,12 @@ details[open]>:not(summary){animation:dopen .35s cubic-bezier(.2,.8,.2,1)}
 .sbox{border:1px solid var(--ac);border-radius:12px;padding:14px;background:var(--card);box-shadow:0 0 40px rgb(var(--rgb)/.35),inset 0 0 30px rgb(var(--rgb)/.08);animation:zoomin .3s cubic-bezier(.2,1.3,.4,1)}
 .shd{display:flex;gap:16px;justify-content:space-between;align-items:center;color:var(--ac);font-weight:700;text-shadow:0 0 8px var(--ac);margin-bottom:10px}
 #sc{display:block;border:1px solid var(--line);border-radius:8px;background:#000}.sft{color:var(--mu);font-size:12px;text-align:center;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);max-width:min(92vw,420px);background:var(--card);border:1px solid var(--ac);color:var(--tx);padding:12px 16px;border-radius:10px;box-shadow:0 0 24px rgb(var(--rgb)/.35);font-size:14px;z-index:260;opacity:0;pointer-events:none;transition:.3s}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style></head><body>
 <header><h1 id="title">TvoltG Hub</h1><div class="sub" id="sub">Loading…</div>
 <input id="q" placeholder="Search apps…">
 <div class="bar"><select id="sort"><option value="def">Sort: Default</option><option value="new">Sort: Newest</option><option value="dl">Sort: Most downloaded</option><option value="az">Sort: A–Z</option></select>
-<span id="chips"></span><span id="themes"></span><button class="chip" id="inst" hidden>⬇ Install app</button><button class="chip" id="hubqr" title="QR code for this site">QR</button></div></header>
+<span id="chips"></span><span id="themes"></span><button class="chip" id="inst" title="Add this website to your device like a normal app">⬇ Install website as app</button><button class="chip" id="hubqr" title="QR code for this site">QR</button></div></header>
 <div id="snake"><div class="sbox"><div class="shd"><span>&gt; SNAKE.EXE</span><span id="ssc">SCORE 0</span><span id="sbs">BEST 0</span><button class="chip" id="sx">✕</button></div><canvas id="sc"></canvas><div class="sft">Arrows / WASD / swipe · Space = pause · Esc = quit</div></div></div>
 <div id="empty" class="empty" hidden></div>
 <main id="list"><div class="empty">Loading…</div></main>
@@ -429,9 +430,15 @@ function setSub(t){subT=t;if(subDone){$('#sub').textContent=t;return}if(subI)ret
   ov.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;if(dead||paused)return;Math.abs(dx)>Math.abs(dy)?turn(dx>0?1:-1,0):turn(0,dy>0?1:-1)},{passive:true});
   let n=0,tm;$('#title').addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,1500);if(n>=5){n=0;open()}});
 })();
-// install-to-home-screen button
-let _ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_ip=e;$('#inst').hidden=false});
-$('#inst').onclick=async()=>{if(!_ip)return;_ip.prompt();await _ip.userChoice;_ip=null;$('#inst').hidden=true};
+// install website as app (uses native prompt when the browser offers it, otherwise shows steps)
+let _ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_ip=e});
+const toast=m=>{let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),7000)};
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#inst').hidden=true;
+$('#inst').onclick=async()=>{
+  if(_ip){_ip.prompt();await _ip.userChoice;_ip=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  toast(ios?'On iPhone/iPad: tap the Share button, then "Add to Home Screen".':'Open your browser menu (⋮ or ☰) and tap "Install app" or "Add to Home screen". Firefox/Brave may not show a one-tap prompt.');
+};
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 
 let _ix=0;
