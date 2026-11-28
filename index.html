@@ -9,6 +9,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="TvoltG Hub"><meta property="og:description" content="Apps and downloads by tuscanvolt-svg"><meta property="og:image" content="https://tvoltghub.github.io/icons/icon-512.png">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="TvoltG Hub"><meta name="twitter:image" content="https://tvoltghub.github.io/icons/icon-512.png">
 
+<script src="token.js" onerror="void 0"></script>
 <style>
 :root{--bg:#030603;--card:#0a110a;--card2:#101a10;--line:#1d321d;--tx:#d6ffd0;--mu:#78a478;--ac:#39ff14;--ac2:#b6ff00;--rgb:57 255 20;--rgb2:182 255 0}
 *{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background-attachment:fixed;background:radial-gradient(900px 500px at 15% -10%,rgb(var(--rgb)/0.09),transparent),repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px),var(--bg);background-attachment:fixed;color:var(--tx);font:15px/1.5 ui-monospace,"JetBrains Mono",Consolas,"DejaVu Sans Mono",monospace}
@@ -189,10 +190,12 @@ const EXTP={exe:'win',msi:'win',apk:'android',appimage:'linux',deb:'linux',rpm:'
 const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let plat=ls.get('hub-plat','all'),sortv=ls.get('hub-sort','dl');
 const GH_USER='tuscanvolt-svg',SITE_NAME='TvoltG Hub',SHOW_FORKS=false;
+const GH_TOKEN=(window.HUB_TOKEN||'').trim();
 async function gh(url,ttl){
   const k='gh:'+url;let c=null;try{c=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
   if(c&&Date.now()-c.t<ttl*1000)return c.d;
-  try{const r=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+  try{const H={Accept:'application/vnd.github+json'};let r=GH_TOKEN?await fetch(url,{headers:{...H,Authorization:'Bearer '+GH_TOKEN}}).catch(()=>null):null;
+    if(!r||r.status===401||r.status===403)r=await fetch(url,{headers:H});
     if(r.status===404)throw {nf:1};if(!r.ok)throw 0;const d=await r.json();
     try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}))}catch(e){}return d}
   catch(e){if(e&&e.nf)throw e;if(c)return c.d;throw e}
