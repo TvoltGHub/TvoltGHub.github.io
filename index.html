@@ -142,6 +142,7 @@ details[open]>:not(summary){animation:dopen .35s cubic-bezier(.2,.8,.2,1)}
 .shd{display:flex;gap:16px;justify-content:space-between;align-items:center;color:var(--ac);font-weight:700;text-shadow:0 0 8px var(--ac);margin-bottom:10px}
 #sc{display:block;border:1px solid var(--line);border-radius:8px;background:#000}.sft{color:var(--mu);font-size:12px;text-align:center;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);max-width:min(92vw,420px);background:var(--card);border:1px solid var(--ac);color:var(--tx);padding:12px 16px;border-radius:10px;box-shadow:0 0 24px rgb(var(--rgb)/.35);font-size:14px;z-index:260;opacity:0;pointer-events:none;transition:.3s}#toast.on{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:400}
 </style></head><body>
 <header><h1 id="title">TvoltG Hub</h1><div class="sub" id="sub">Loading…</div>
 <input id="q" placeholder="Search apps…">
@@ -501,6 +502,36 @@ if(!RM){
 
 
 (()=>{const bg=document.createElement('div');bg.id='bg';bg.innerHTML='<div class="o a"></div><div class="o c"></div><div class="g"></div>';document.body.prepend(bg)})();
+
+// touch effect: glow under finger, trailing sparks, ripple ring on tap
+(()=>{
+  const cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv);const cx=cv.getContext('2d');
+  let P=[],R=[],F={},raf=0;
+  const rs=()=>{cv.width=innerWidth;cv.height=innerHeight};addEventListener('resize',rs);rs();
+  const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+  function ev(e,start){
+    for(const t of e.changedTouches){
+      const x=t.clientX,y=t.clientY;F[t.identifier]={x,y};
+      if(start){R.push({x,y,r:8,l:1});for(let i=0;i<10;i++){const a=Math.random()*6.283,v=1.5+Math.random()*3;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,s:2+Math.random()*2})}}
+      else for(let i=0;i<2;i++)P.push({x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*8,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,l:.9,s:2+Math.random()*2.5});
+    }go();
+  }
+  addEventListener('touchstart',e=>ev(e,true),{passive:true});
+  addEventListener('touchmove',e=>ev(e,false),{passive:true});
+  const up=e=>{for(const t of e.changedTouches)delete F[t.identifier];go()};
+  addEventListener('touchend',up,{passive:true});addEventListener('touchcancel',up,{passive:true});
+  function tick(){
+    raf=0;cx.clearRect(0,0,cv.width,cv.height);
+    for(const k in F){const f=F[k],g=cx.createRadialGradient(f.x,f.y,0,f.x,f.y,56);g.addColorStop(0,ACW);g.addColorStop(.25,ACC);g.addColorStop(1,'transparent');cx.globalAlpha=.4;cx.fillStyle=g;cx.beginPath();cx.arc(f.x,f.y,56,0,6.283);cx.fill()}
+    cx.strokeStyle=ACC;cx.lineWidth=2.5;
+    for(const r of R){r.r+=3.4;r.l-=.04;cx.globalAlpha=Math.max(0,r.l);cx.beginPath();cx.arc(r.x,r.y,r.r,0,6.283);cx.stroke()}
+    cx.fillStyle=ACC;
+    for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy*=.95;p.l-=.035;cx.globalAlpha=Math.max(0,p.l);cx.beginPath();cx.arc(p.x,p.y,p.s*Math.max(.3,p.l),0,6.283);cx.fill()}
+    cx.globalAlpha=1;
+    R=R.filter(r=>r.l>0);P=P.filter(p=>p.l>0);
+    if(R.length||P.length||Object.keys(F).length)go();else cx.clearRect(0,0,cv.width,cv.height);
+  }
+})();
 load();setInterval(load,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

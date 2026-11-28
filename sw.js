@@ -1,5 +1,5 @@
 // Network-first with offline fallback: the site and its last data still open without a connection.
-const V = 'hub-v8';
+const V = 'hub-v9';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(['./', 'favicon.svg', 'icons/icon-192.png'])).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
