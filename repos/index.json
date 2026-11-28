@@ -4,20 +4,33 @@
   "notes": "",
   "meta": {},
   "files": [],
-  "screens": []
+  "screens": [
+   "repos/Auto-Clicker/screens/1_AutoClicker_screen.png?v=1795891056",
+   "repos/Auto-Clicker/screens/2_AutoKey_screen.png?v=1795891067",
+   "repos/Auto-Clicker/screens/3_Advanced_screen.png?v=1795891085",
+   "repos/Auto-Clicker/screens/4_RecordPlayback_screen.png?v=1795891111",
+   "repos/Auto-Clicker/screens/5_Settings_screen.png?v=1795891129"
+  ]
  },
  "Chicken-Poop": {
   "icon": "repos/Chicken-Poop/icon.png?v=1795851318",
   "notes": "",
   "meta": {},
   "files": [],
-  "screens": []
+  "screens": [
+   "repos/Chicken-Poop/screens/1_Game_screen.png?v=1795890997",
+   "repos/Chicken-Poop/screens/2_Shop_screen.png?v=1795891008"
+  ]
  },
  "DownloadAIO": {
   "icon": "repos/DownloadAIO/icon.ico?v=1795851318",
   "notes": "",
   "meta": {},
   "files": [],
-  "screens": []
+  "screens": [
+   "repos/DownloadAIO/screens/1_DownloadAIO_screen.png?v=1795890742",
+   "repos/DownloadAIO/screens/2_Browser_screen.png?v=1795890869",
+   "repos/DownloadAIO/screens/3_Youtube_screen.png?v=1795890829"
+  ]
  }
 }
