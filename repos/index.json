@@ -28,8 +28,10 @@
   "meta": {},
   "files": [],
   "screens": [
-   "repos/Diskora/screens/Diskora_screen.png?v=1795921342",
-   "repos/Diskora/screens/Sync_screen.png?v=1795921364"
+   "repos/Diskora/screens/1_Diskora_screen.png?v=1795921342",
+   "repos/Diskora/screens/2_Sync_screen.png?v=1795921364",
+   "repos/Diskora/screens/3_DiskoraPhone_screen.png?v=1795921803",
+   "repos/Diskora/screens/4_FolderPhone_screen.png?v=1795921842"
   ]
  },
  "DownloadAIO": {
