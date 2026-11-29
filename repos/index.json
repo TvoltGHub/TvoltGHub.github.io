@@ -1,43 +1,46 @@
 {
  "Auto-Clicker": {
-  "icon": "repos/Auto-Clicker/icon.ico?v=1795851318",
+  "icon": "repos/Auto-Clicker/icon.ico?v=1795880118",
   "notes": "",
   "meta": {},
   "files": [],
   "screens": [
-   "repos/Auto-Clicker/screens/1_AutoClicker_screen.png?v=1795891056",
-   "repos/Auto-Clicker/screens/2_AutoKey_screen.png?v=1795891067",
-   "repos/Auto-Clicker/screens/3_Advanced_screen.png?v=1795891085",
-   "repos/Auto-Clicker/screens/4_RecordPlayback_screen.png?v=1795891111",
-   "repos/Auto-Clicker/screens/5_Settings_screen.png?v=1795891129"
+   "repos/Auto-Clicker/screens/1_AutoClicker_screen.png?v=1795919856",
+   "repos/Auto-Clicker/screens/2_AutoKey_screen.png?v=1795919866",
+   "repos/Auto-Clicker/screens/3_Advanced_screen.png?v=1795919884",
+   "repos/Auto-Clicker/screens/4_RecordPlayback_screen.png?v=1795919910",
+   "repos/Auto-Clicker/screens/5_Settings_screen.png?v=1795919928"
   ]
  },
  "Chicken-Poop": {
-  "icon": "repos/Chicken-Poop/icon.png?v=1795851318",
+  "icon": "repos/Chicken-Poop/icon.png?v=1795880118",
   "notes": "",
   "meta": {},
   "files": [],
   "screens": [
-   "repos/Chicken-Poop/screens/1_Game_screen.png?v=1795890997",
-   "repos/Chicken-Poop/screens/2_Shop_screen.png?v=1795891008"
+   "repos/Chicken-Poop/screens/1_Game_screen.png?v=1795919796",
+   "repos/Chicken-Poop/screens/2_Shop_screen.png?v=1795919808"
   ]
  },
  "Diskora": {
-  "icon": "repos/Diskora/icon.ico?v=1795893444",
-  "notes": "",
-  "meta": {},
-  "files": [],
-  "screens": []
- },
- "DownloadAIO": {
-  "icon": "repos/DownloadAIO/icon.ico?v=1795851318",
+  "icon": "repos/Diskora/icon.ico?v=1795922244",
   "notes": "",
   "meta": {},
   "files": [],
   "screens": [
-   "repos/DownloadAIO/screens/1_DownloadAIO_screen.png?v=1795890742",
-   "repos/DownloadAIO/screens/2_Browser_screen.png?v=1795890869",
-   "repos/DownloadAIO/screens/3_Youtube_screen.png?v=1795890829"
+   "repos/Diskora/screens/Diskora_screen.png?v=1795921342",
+   "repos/Diskora/screens/Sync_screen.png?v=1795921364"
+  ]
+ },
+ "DownloadAIO": {
+  "icon": "repos/DownloadAIO/icon.ico?v=1795880118",
+  "notes": "",
+  "meta": {},
+  "files": [],
+  "screens": [
+   "repos/DownloadAIO/screens/1_DownloadAIO_screen.png?v=1795919542",
+   "repos/DownloadAIO/screens/2_Browser_screen.png?v=1795919668",
+   "repos/DownloadAIO/screens/3_Youtube_screen.png?v=1795919628"
   ]
  }
 }
