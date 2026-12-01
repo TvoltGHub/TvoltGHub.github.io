@@ -44,5 +44,18 @@
    "repos/DownloadAIO/screens/2_Browser_screen.png?v=1795919668",
    "repos/DownloadAIO/screens/3_Youtube_screen.png?v=1795919628"
   ]
+ },
+ "Ludaro": {
+  "icon": null,
+  "notes": "",
+  "meta": {},
+  "files": [
+   {
+    "name": "ludaro.ico",
+    "url": "repos/Ludaro/ludaro.ico",
+    "size": 45194
+   }
+  ],
+  "screens": []
  }
 }
