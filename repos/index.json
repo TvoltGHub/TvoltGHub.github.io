@@ -46,16 +46,10 @@
   ]
  },
  "Ludaro": {
-  "icon": null,
+  "icon": "repos/Ludaro/icon.ico?v=1796093244",
   "notes": "",
   "meta": {},
-  "files": [
-   {
-    "name": "ludaro.ico",
-    "url": "repos/Ludaro/ludaro.ico",
-    "size": 45194
-   }
-  ],
+  "files": [],
   "screens": []
  }
 }
