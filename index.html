@@ -220,7 +220,7 @@ async function apiRepos(){
 }
 async function apiReleases(n){
   const d=await gh(`https://api.github.com/repos/${GH_USER}/${n}/releases?per_page=100`,300);
-  return d.filter(r=>!r.draft).map(r=>({tag:r.tag_name,name:r.name||r.tag_name,body:r.body||'',date:r.published_at,prerelease:!!r.prerelease,url:r.html_url,assets:(r.assets||[]).map(a=>({name:a.name,size:a.size,url:a.browser_download_url,downloads:a.download_count}))}));
+  return d.filter(r=>!r.draft).map(r=>({tag:r.tag_name,name:r.name||r.tag_name,body:r.body||'',date:r.published_at,prerelease:!!r.prerelease,url:r.html_url,assets:(r.assets||[]).filter(a=>!/^(version|android_version|linux_version)\.json$/i.test(a.name)).map(a=>({name:a.name,size:a.size,url:a.browser_download_url,downloads:a.download_count}))}));
 }
 async function apiReadme(n){
   try{const d=await gh(`https://api.github.com/repos/${GH_USER}/${n}/readme`,600);
