@@ -51,5 +51,19 @@
   "meta": {},
   "files": [],
   "screens": []
+ },
+ "Veilkey": {
+  "icon": "repos/Veilkey/icon.ico?v=1796351744",
+  "notes": "",
+  "meta": {},
+  "files": [],
+  "screens": [
+   "repos/Veilkey/screens/android_loginscreen.png?v=1796351205",
+   "repos/Veilkey/screens/android_passwordscreen.png?v=1796351450",
+   "repos/Veilkey/screens/android_settingscreen.png?v=1796351473",
+   "repos/Veilkey/screens/PC_loginscreen.png?v=1796351593",
+   "repos/Veilkey/screens/PC_passwordscreen.png?v=1796351557",
+   "repos/Veilkey/screens/PC_settingsscreen.png?v=1796351576"
+  ]
  }
 }
