@@ -60,6 +60,10 @@ summary{cursor:pointer;color:var(--ac);font-weight:700}
 #lb .c{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--mu);font-size:13px}
 footer{max-width:1000px;margin:auto;padding:0 24px 40px;color:var(--mu);font-size:13px;text-align:center}
 .empty{color:var(--mu);text-align:center;padding:40px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tab{background:var(--card);color:var(--mu);border:1px solid var(--line);border-radius:8px;padding:9px 20px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.tab small{opacity:.7;font-weight:400;margin-left:4px}.tab:hover:not(.on){border-color:var(--ac);color:var(--ac)}
+.tab.on{background:var(--ac);color:#031003;border-color:var(--ac);box-shadow:0 0 12px rgb(var(--rgb)/0.33)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 select,.chip{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 .chip.on{background:var(--ac);color:#031003;border-color:var(--ac);font-weight:700}.chip:hover:not(.on),select:hover{border-color:var(--ac)}
@@ -149,6 +153,7 @@ details[open]>:not(summary){animation:dopen .35s cubic-bezier(.2,.8,.2,1)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:400}
 </style></head><body>
 <header><h1 id="title">TvoltG Hub</h1><div class="sub" id="sub">Loading…</div>
+<div class="tabs" id="tabs"></div>
 <input id="q" placeholder="Search apps…">
 <div class="bar"><select id="sort"><option value="def">Sort: Default</option><option value="new">Sort: Newest</option><option value="dl">Sort: Most downloaded</option><option value="az">Sort: A–Z</option></select>
 <span id="chips"></span><span id="themes"></span><button class="chip" id="inst" title="Add this website to your device like a normal app">⬇ Install website as app</button><button class="chip" id="hubqr" title="QR code for this site">QR</button></div></header>
@@ -219,7 +224,7 @@ const isPortable=a=>/portable/i.test(a.name);
 const noteOf=a=>{const k=kindOf(a);return k==='raw'&&isPortable(a)?'portable · ':KIND_NOTE[k]};
 const PNAME={win:'Windows',android:'Android',linux:'Linux'};
 const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let plat=ls.get('hub-plat','all');if(!PLATS.some(p=>p[0]===plat))plat='all';let sortv=ls.get('hub-sort','dl');
+let tab=ls.get('hub-tab','apps');if(tab!=='games')tab='apps';let plat=ls.get('hub-plat','all');if(!PLATS.some(p=>p[0]===plat))plat='all';let sortv=ls.get('hub-sort','dl');
 const GH_USER='tuscanvolt-svg',SITE_NAME='TvoltG Hub',SHOW_FORKS=false;
 const GH_TOKEN=(window.HUB_TOKEN||'').trim();
 async function gh(url,ttl){
@@ -241,7 +246,8 @@ async function apiRepos(){
     if(r.fork&&!SHOW_FORKS)continue;
     const li=L[r.name.toLowerCase()]||{icon:null,notes:'',meta:{},files:[],screens:[]};const m=li.meta||{};
     if(m.hidden)continue;
-    res.push({name:r.name,display_name:m.display_name||r.name,description:m.description||r.description||'',order:m.order??100,html_url:r.html_url,updated:r.pushed_at,stars:r.stargazers_count,language:r.language,icon:li.icon,notes:li.notes||'',files:li.files||[],screens:li.screens||[]});
+    const gtxt=(m.display_name||'')+' '+r.name+' '+(m.description||r.description||'');
+    res.push({game:typeof m.game==='boolean'?m.game:/\bgames?\b/i.test(gtxt.replace(/[_-]+/g,' ')),name:r.name,display_name:m.display_name||r.name,description:m.description||r.description||'',order:m.order??100,html_url:r.html_url,updated:r.pushed_at,stars:r.stargazers_count,language:r.language,icon:li.icon,notes:li.notes||'',files:li.files||[],screens:li.screens||[]});
   }
   res.sort((a,b)=>a.order-b.order||a.display_name.toLowerCase().localeCompare(b.display_name.toLowerCase()));
   return res;
@@ -281,6 +287,14 @@ function shots(r){
   if(!r.screens||!r.screens.length)return'';
   return `<div class="shots"><button class="nav l" data-d="-1">‹</button><div class="row">${r.screens.map(u=>`<img loading="lazy" src="${u}" data-i="${r.screens.indexOf(u)}">`).join('')}</div><button class="nav r" data-d="1">›</button></div>`;
 }
+const inTab=r=>!!r.game===(tab==='games');
+function mkTabs(){
+  const g=repos.filter(r=>r.game).length,a=repos.length-g;
+  $('#tabs').innerHTML=`<button class="tab${tab==='apps'?' on':''}" data-t="apps">Apps<small>${a}</small></button><button class="tab${tab==='games'?' on':''}" data-t="games">Games<small>${g}</small></button>`;
+  $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+  $('#q').placeholder='Search '+tab+'…';
+}
+function setTab(t){if(t===tab)return;tab=t;ls.set('hub-tab',tab);mkTabs();view()}
 function mkChips(){
   $('#chips').innerHTML=PLATS.map(p=>`<button class="chip${plat===p[0]?' on':''}" data-p="${p[0]}">${p[1]}</button>`).join(' ');
   $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{plat=b.dataset.p;ls.set('hub-plat',plat);mkChips();view()});
@@ -289,15 +303,16 @@ let vt=0;const viewSoon=()=>{clearTimeout(vt);vt=setTimeout(view,120)};
 function _view(){
   const q=$('#q').value.toLowerCase(),key={};
   const info=r=>RL[r.name]||{};
-  const rows=repos.filter(r=>(r.display_name+r.description+r.name).toLowerCase().includes(q)&&(plat==='all'||(info(r).plats||[]).includes(plat)));
+  mkTabs();const pool=repos.filter(inTab);
+  const rows=pool.filter(r=>(r.display_name+r.description+r.name).toLowerCase().includes(q)&&(plat==='all'||(info(r).plats||[]).includes(plat)));
   const shown=new Set(rows.map(r=>r.name));
   const list=[...repos];
   if(sortv==='new')list.sort((a,b)=>new Date(info(b).date||b.updated)-new Date(info(a).date||a.updated));
   else if(sortv==='dl')list.sort((a,b)=>(info(b).dl||0)-(info(a).dl||0));
   else if(sortv==='az')list.sort((a,b)=>a.display_name.localeCompare(b.display_name));
   for(const r of list){const el=cards[r.name];if(el){el.hidden=!shown.has(r.name);$('#list').appendChild(el)}}
-  setSub((rows.length===repos.length?repos.length:rows.length+' of '+repos.length)+' project'+(repos.length==1?'':'s'));
-  const em=$('#empty');em.hidden=!!rows.length||!repos.length;em.textContent=pend&&plat!=='all'?'Checking releases…':'Nothing found.';
+  setSub((rows.length===pool.length?pool.length:rows.length+' of '+pool.length)+(tab==='games'?' game':' project')+(pool.length==1?'':'s'));
+  const em=$('#empty');em.hidden=!!rows.length||!repos.length;em.textContent=!pool.length?(tab==='games'?'No games yet.':'No apps yet.'):pend&&plat!=='all'?'Checking releases…':'Nothing found.';
 }
 function render(){
   $('#list').innerHTML='';cards={};pend=repos.length;_ix=0;
@@ -318,7 +333,8 @@ function render(){
 }
 function goHash(quiet){
   const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();if(!h)return;
-  const r=repos.find(x=>[x.name,x.folder,x.display_name,x.display_name.replace(/\s+/g,'')].some(n=>n.toLowerCase()===h));if(!r)return;
+  const r=repos.find(x=>[x.name,x.folder,x.display_name,x.display_name.replace(/\s+/g,'')].some(n=>n&&n.toLowerCase()===h));if(!r)return;
+  if(!inTab(r)){tab=r.game?'games':'apps';ls.set('hub-tab',tab);mkTabs();view()}
   if(!quiet&&($('#q').value||plat!=='all')){$('#q').value='';plat='all';mkChips();view()}
   const el=cards[r.name];if(!el||el.hidden)return;
   el.scrollIntoView({block:'start',behavior:quiet?'auto':'smooth'});
@@ -335,7 +351,7 @@ $('#qx').onclick=()=>$('#qm').classList.remove('on');
 $('#qm').onclick=e=>{if(e.target.id==='qm')$('#qm').classList.remove('on')};
 $('#hubqr').onclick=()=>qrShow($('#title').textContent,location.href.split('#')[0]);
 $('#sort').value=sortv;$('#sort').onchange=e=>{sortv=e.target.value;ls.set('hub-sort',sortv);view()};
-mkChips();
+mkChips();mkTabs();
 async function fillReleases(r,el){
   let rel=[];try{rel=await apiReleases(r.name)}catch(e){}
   if(!Array.isArray(rel))rel=[];
