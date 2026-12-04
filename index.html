@@ -186,12 +186,32 @@ function md(t){
 }
 let repos=[],last='',open=new Set(),totals={},lastOk=null,RL={},cards={},pend=0,jumpPending=true;
 const PLATS=[['all','All'],['win','Windows'],['android','Android'],['linux','Linux']];
-const EXTP={exe:'win',msi:'win',apk:'android',appimage:'linux',deb:'linux',rpm:'linux'};
-const ARCH=['zip','7z','rar'];
-// "<Name>_app.zip" holds only the changed app files (used by the in-app updater); "...Setup.exe" is the installer.
-const isAppZip=a=>/_app\.zip$/i.test(a.name),isSetup=a=>/setup\.exe$/i.test(a.name);
-// Archives with no OS in the name are treated as Windows; only a Linux/Android name changes that.
-const platOf=a=>{const e=(a.name.split('.').pop()||'').toLowerCase();if(EXTP[e])return EXTP[e];if(ARCH.includes(e)){const n=a.name.toLowerCase();return /linux|appimage|ubuntu|debian/.test(n)?'linux':/android|apk/.test(n)?'android':/mac|osx|darwin/.test(n)?null:'win'}return null};
+const EXTP={exe:'win',msi:'win',msix:'win',apk:'android',appimage:'linux',deb:'linux',rpm:'linux'};
+const ARCH=['zip','7z','rar','tar.gz','tgz'];
+// File extension, treating ".tar.gz" as one extension.
+const extOf=n=>{n=(n||'').toLowerCase();return /\.tar\.gz$/.test(n)?'tar.gz':(n.split('.').pop()||'')};
+// "<Name>_app.zip" holds only the changed app files (used by the in-app updater), so it is NOT a full install.
+const isAppZip=a=>/_app\.zip$/i.test(a.name);
+// Windows installers: *Setup.exe / *Installer.exe / *Install.exe, or any .msi/.msix.
+const isSetup=a=>/(setup|install(er)?)\.exe$/i.test(a.name)||/\.msix?$/i.test(a.name);
+// What kind of download is this?
+//  installer = runs an installer (Setup.exe, MSI, DEB, RPM)   apk = Android package   image = AppImage (self-contained, no install)
+//  exe = a plain .exe that is not a setup (still a full app, same tier as installers)                      raw = zip/7z/rar/tar.gz: the app files, NOT an installer
+//  update = _app.zip for the in-app updater                    file = anything else
+const kindOf=a=>{const e=extOf(a.name);
+  if(isAppZip(a))return 'update';
+  if(ARCH.includes(e))return 'raw';
+  if(e==='apk')return 'apk';
+  if(e==='appimage')return 'image';
+  if(isSetup(a)||e==='deb'||e==='rpm')return 'installer';
+  if(e==='exe')return 'exe';
+  return 'file'};
+// Sort order in the button row: real installs first, raw archives next, updater zips last.
+const KRANK={installer:0,apk:0,image:0,exe:0,file:2,raw:3,update:4};
+// Archives have no OS in the extension, so go by the name. No OS in the name = Windows; mac is not offered.
+const platOf=a=>{const e=extOf(a.name);if(EXTP[e])return EXTP[e];if(ARCH.includes(e)){const n=a.name.toLowerCase();return /linux|appimage|ubuntu|debian/.test(n)?'linux':/android|apk/.test(n)?'android':/mac|osx|darwin/.test(n)?null:'win'}return null};
+const KIND_NOTE={installer:'installer · ',apk:'installer · ',image:'no install needed · ',raw:'portable, not an installer · ',update:'update files only · ',exe:'complete app · ',file:''};
+const PNAME={win:'Windows',android:'Android',linux:'Linux'};
 const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let plat=ls.get('hub-plat','all');if(!PLATS.some(p=>p[0]===plat))plat='all';let sortv=ls.get('hub-sort','dl');
 const GH_USER='tuscanvolt-svg',SITE_NAME='TvoltG Hub',SHOW_FORKS=false;
@@ -322,15 +342,23 @@ async function fillReleases(r,el){
   if(latest&&latest.date&&Date.now()-new Date(latest.date)<7*864e5)v.insertAdjacentHTML('afterend','<span class="tag new">NEW</span>');
   if(rel.length)v.parentElement.insertAdjacentHTML('beforeend',`<span class="tag">⬇ ${dl.toLocaleString()} downloads</span>`);
   if(latest&&latest.assets.length){
-    const T={exe:['Windows EXE'],msi:['Windows MSI'],apk:['Android APK'],appimage:['Linux AppImage'],deb:['Linux DEB'],rpm:['Linux RPM']};
-    const ord=['exe','msi','zip','7z','rar','apk','appimage','deb','rpm'];
-    const ext=a=>(a.name.split('.').pop()||'').toLowerCase();
-    let as=latest.assets.filter(a=>ord.includes(ext(a)));if(!as.length)as=latest.assets.slice(0,1);as=[...as].sort((x,y)=>{const i=ord.indexOf(ext(x)),j=ord.indexOf(ext(y));return (isAppZip(x)-isAppZip(y))||(isSetup(y)-isSetup(x))||(i<0?99:i)-(j<0?99:j)});
-    const dup=e=>as.filter(a=>ext(a)===e&&!isAppZip(a)&&!isSetup(a)).length>1;
+    const ord=['exe','msi','msix','apk','appimage','deb','rpm','zip','7z','rar','tar.gz','tgz'];
+    const hasInst=new Set(latest.assets.filter(a=>['installer','apk','image','exe'].includes(kindOf(a))).map(platOf));
+    let as=latest.assets.filter(a=>ord.includes(extOf(a.name)));if(!as.length)as=latest.assets.slice(0,1);
+    as=[...as].sort((x,y)=>{const i=ord.indexOf(extOf(x.name)),j=ord.indexOf(extOf(y.name));return (KRANK[kindOf(x)]-KRANK[kindOf(y)])||(i<0?99:i)-(j<0?99:j)});
+    const dup=a=>as.filter(x=>kindOf(x)===kindOf(a)&&platOf(x)===platOf(a)).length>1;
     b.insertAdjacentHTML('afterbegin',as.map(a=>{
-      const e=ext(a);let t=T[e]||[e.toUpperCase()||'File'];if(ARCH.includes(e)){const pf=platOf(a);if(pf==='win')t=['Windows '+e.toUpperCase()];else if(pf==='linux')t=['Linux '+e.toUpperCase()]}
-      const label=isSetup(a)?'Windows Setup':isAppZip(a)?'App files only (update)':dup(e)?esc(a.name):esc(t[0]);
-      return `<a class="btn${isAppZip(a)?' alt':''}" title="${esc(a.name)} (${size(a.size)})${isAppZip(a)?' - not a full install':''}" href="${a.url}">⬇ ${label} <small style="opacity:.7">${esc(latest.tag)}</small></a>`;
+      const e=extOf(a.name),k=kindOf(a),pf=platOf(a),pn=PNAME[pf]||'';let label,tip,alt=false;
+      if(k==='update'){label='App files only (update)';tip='Only the changed app files for the in-app updater. Not a full install.';alt=true}
+      else if(k==='raw'){label=(pn?pn+' ':'')+e.toUpperCase()+' · portable';alt=true;
+        tip='Raw app files, not an installer. Extract it and run the app from the folder.'+(pf&&!hasInst.has(pf)?' (No installer is published for this platform.)':'')}
+      else if(k==='installer'){label=e==='exe'?'Windows Setup':e==='deb'||e==='rpm'?'Linux '+e.toUpperCase():'Windows Installer';tip='Installer. Run it to install the app.'}
+      else if(k==='apk'){label='Android APK';tip='Android package. Open it on your phone to install.'}
+      else if(k==='image'){label='Linux AppImage';tip='Self-contained app. Make it executable and run it, no install needed.'}
+      else if(k==='exe'){label='Windows EXE';tip='Complete app. Run it directly.'}
+      else label=e.toUpperCase()||'File';
+      if(dup(a)&&k!=='update')label=a.name;
+      return `<a class="btn${alt?' alt':''}" title="${esc(a.name)} (${size(a.size)}) - ${esc(tip||'')}" href="${a.url}">⬇ ${esc(label)} <small style="opacity:.7">${esc(latest.tag)}</small></a>`;
     }).join(''));
   }
   let h='';
@@ -338,7 +366,7 @@ async function fillReleases(r,el){
     h+=`<details data-k="v-${r.name}" ${open.has('v-'+r.name)?'open':''}><summary>All versions (${rel.length})</summary><div class="vlist">`;
     for(const x of rel)h+=`<details class="rel"><summary>${esc(x.name)} <span class="tag">${esc(x.tag)}</span>${x.prerelease?' <span class="tag">pre-release</span>':''} <span class="tag">${date(x.date)}</span></summary>
       <div class="body">${x.body?md(x.body):'No notes.'}</div>
-      ${x.assets.map(a=>`<div class="asset"><a href="${a.url}">⬇ ${esc(a.name)}</a><span>${isAppZip(a)?'update files only · ':''}${size(a.size)} · ${a.downloads} dl</span></div>`).join('')}</details>`;
+      ${x.assets.map(a=>`<div class="asset"><a href="${a.url}">⬇ ${esc(a.name)}</a><span>${KIND_NOTE[kindOf(a)]}${size(a.size)} · ${a.downloads} dl</span></div>`).join('')}</details>`;
     h+='</div></details>';
   }
   h+=`<details data-rd="${esc(r.name)}"><summary>README</summary><div class="body" data-rb>Loading…</div></details>`;
