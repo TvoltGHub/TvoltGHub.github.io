@@ -188,6 +188,8 @@ let repos=[],last='',open=new Set(),totals={},lastOk=null,RL={},cards={},pend=0,
 const PLATS=[['all','All'],['win','Windows'],['android','Android'],['linux','Linux']];
 const EXTP={exe:'win',msi:'win',apk:'android',appimage:'linux',deb:'linux',rpm:'linux'};
 const ARCH=['zip','7z','rar'];
+// "<Name>_app.zip" holds only the changed app files (used by the in-app updater); "...Setup.exe" is the installer.
+const isAppZip=a=>/_app\.zip$/i.test(a.name),isSetup=a=>/setup\.exe$/i.test(a.name);
 // Archives with no OS in the name are treated as Windows; only a Linux/Android name changes that.
 const platOf=a=>{const e=(a.name.split('.').pop()||'').toLowerCase();if(EXTP[e])return EXTP[e];if(ARCH.includes(e)){const n=a.name.toLowerCase();return /linux|appimage|ubuntu|debian/.test(n)?'linux':/android|apk/.test(n)?'android':/mac|osx|darwin/.test(n)?null:'win'}return null};
 const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -323,12 +325,12 @@ async function fillReleases(r,el){
     const T={exe:['Windows EXE'],msi:['Windows MSI'],apk:['Android APK'],appimage:['Linux AppImage'],deb:['Linux DEB'],rpm:['Linux RPM']};
     const ord=['exe','msi','zip','7z','rar','apk','appimage','deb','rpm'];
     const ext=a=>(a.name.split('.').pop()||'').toLowerCase();
-    let as=latest.assets.filter(a=>ord.includes(ext(a)));if(!as.length)as=latest.assets.slice(0,1);as=[...as].sort((x,y)=>{const i=ord.indexOf(ext(x)),j=ord.indexOf(ext(y));return (i<0?99:i)-(j<0?99:j)});
-    const dup=e=>as.filter(a=>ext(a)===e).length>1;
+    let as=latest.assets.filter(a=>ord.includes(ext(a)));if(!as.length)as=latest.assets.slice(0,1);as=[...as].sort((x,y)=>{const i=ord.indexOf(ext(x)),j=ord.indexOf(ext(y));return (isAppZip(x)-isAppZip(y))||(isSetup(y)-isSetup(x))||(i<0?99:i)-(j<0?99:j)});
+    const dup=e=>as.filter(a=>ext(a)===e&&!isAppZip(a)&&!isSetup(a)).length>1;
     b.insertAdjacentHTML('afterbegin',as.map(a=>{
       const e=ext(a);let t=T[e]||[e.toUpperCase()||'File'];if(ARCH.includes(e)){const pf=platOf(a);if(pf==='win')t=['Windows '+e.toUpperCase()];else if(pf==='linux')t=['Linux '+e.toUpperCase()]}
-      const label=dup(e)?esc(a.name):esc(t[0]);
-      return `<a class="btn" title="${esc(a.name)} (${size(a.size)})" href="${a.url}">⬇ ${label} <small style="opacity:.7">${esc(latest.tag)}</small></a>`;
+      const label=isSetup(a)?'Windows Setup':isAppZip(a)?'App files only (update)':dup(e)?esc(a.name):esc(t[0]);
+      return `<a class="btn${isAppZip(a)?' alt':''}" title="${esc(a.name)} (${size(a.size)})${isAppZip(a)?' - not a full install':''}" href="${a.url}">⬇ ${label} <small style="opacity:.7">${esc(latest.tag)}</small></a>`;
     }).join(''));
   }
   let h='';
@@ -336,7 +338,7 @@ async function fillReleases(r,el){
     h+=`<details data-k="v-${r.name}" ${open.has('v-'+r.name)?'open':''}><summary>All versions (${rel.length})</summary><div class="vlist">`;
     for(const x of rel)h+=`<details class="rel"><summary>${esc(x.name)} <span class="tag">${esc(x.tag)}</span>${x.prerelease?' <span class="tag">pre-release</span>':''} <span class="tag">${date(x.date)}</span></summary>
       <div class="body">${x.body?md(x.body):'No notes.'}</div>
-      ${x.assets.map(a=>`<div class="asset"><a href="${a.url}">⬇ ${esc(a.name)}</a><span>${size(a.size)} · ${a.downloads} dl</span></div>`).join('')}</details>`;
+      ${x.assets.map(a=>`<div class="asset"><a href="${a.url}">⬇ ${esc(a.name)}</a><span>${isAppZip(a)?'update files only · ':''}${size(a.size)} · ${a.downloads} dl</span></div>`).join('')}</details>`;
     h+='</div></details>';
   }
   h+=`<details data-rd="${esc(r.name)}"><summary>README</summary><div class="body" data-rb>Loading…</div></details>`;
