@@ -210,7 +210,10 @@ const kindOf=a=>{const e=extOf(a.name);
 const KRANK={installer:0,apk:0,image:0,exe:0,file:2,raw:3,update:4};
 // Archives have no OS in the extension, so go by the name. No OS in the name = Windows; mac is not offered.
 const platOf=a=>{const e=extOf(a.name);if(EXTP[e])return EXTP[e];if(ARCH.includes(e)){const n=a.name.toLowerCase();return /linux|appimage|ubuntu|debian/.test(n)?'linux':/android|apk/.test(n)?'android':/mac|osx|darwin/.test(n)?null:'win'}return null};
-const KIND_NOTE={installer:'installer · ',apk:'installer · ',image:'no install needed · ',raw:'portable, not an installer · ',update:'update files only · ',exe:'complete app · ',file:''};
+const KIND_NOTE={installer:'installer · ',apk:'installer · ',image:'no install needed · ',raw:'raw files, not an installer · ',update:'update files only · ',exe:'complete app · ',file:''};
+// Only call something portable when the publisher's file name says so.
+const isPortable=a=>/portable/i.test(a.name);
+const noteOf=a=>{const k=kindOf(a);return k==='raw'&&isPortable(a)?'portable · ':KIND_NOTE[k]};
 const PNAME={win:'Windows',android:'Android',linux:'Linux'};
 const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let plat=ls.get('hub-plat','all');if(!PLATS.some(p=>p[0]===plat))plat='all';let sortv=ls.get('hub-sort','dl');
@@ -350,12 +353,12 @@ async function fillReleases(r,el){
     b.insertAdjacentHTML('afterbegin',as.map(a=>{
       const e=extOf(a.name),k=kindOf(a),pf=platOf(a),pn=PNAME[pf]||'';let label,tip,alt=false;
       if(k==='update'){label='App files only (update)';tip='Only the changed app files for the in-app updater. Not a full install.';alt=true}
-      else if(k==='raw'){label=(pn?pn+' ':'')+e.toUpperCase()+' · portable';alt=true;
-        tip='Raw app files, not an installer. Extract it and run the app from the folder.'+(pf&&!hasInst.has(pf)?' (No installer is published for this platform.)':'')}
+      else if(k==='raw'){label=(pn?pn+' ':'')+e.toUpperCase()+(isPortable(a)?' · portable':' · raw files');alt=true;
+        tip=(isPortable(a)?'Portable build (per its file name). Extract it to use it.':'Archive of the raw app files, not an installer. Extract it to get the files.')+(pf&&!hasInst.has(pf)?' (No installer is published for this platform.)':'')}
       else if(k==='installer'){label=e==='exe'?'Windows Setup':e==='deb'||e==='rpm'?'Linux '+e.toUpperCase():'Windows Installer';tip='Installer. Run it to install the app.'}
       else if(k==='apk'){label='Android APK';tip='Android package. Open it on your phone to install.'}
       else if(k==='image'){label='Linux AppImage';tip='Self-contained app. Make it executable and run it, no install needed.'}
-      else if(k==='exe'){label='Windows EXE';tip='Complete app. Run it directly.'}
+      else if(k==='exe'){label='Windows EXE'+(isPortable(a)?' · portable':'');tip='Complete app. Run it directly.'}
       else label=e.toUpperCase()||'File';
       if(dup(a)&&k!=='update')label=a.name;
       return `<a class="btn${alt?' alt':''}" title="${esc(a.name)} (${size(a.size)}) - ${esc(tip||'')}" href="${a.url}">⬇ ${esc(label)} <small style="opacity:.7">${esc(latest.tag)}</small></a>`;
@@ -366,7 +369,7 @@ async function fillReleases(r,el){
     h+=`<details data-k="v-${r.name}" ${open.has('v-'+r.name)?'open':''}><summary>All versions (${rel.length})</summary><div class="vlist">`;
     for(const x of rel)h+=`<details class="rel"><summary>${esc(x.name)} <span class="tag">${esc(x.tag)}</span>${x.prerelease?' <span class="tag">pre-release</span>':''} <span class="tag">${date(x.date)}</span></summary>
       <div class="body">${x.body?md(x.body):'No notes.'}</div>
-      ${x.assets.map(a=>`<div class="asset"><a href="${a.url}">⬇ ${esc(a.name)}</a><span>${KIND_NOTE[kindOf(a)]}${size(a.size)} · ${a.downloads} dl</span></div>`).join('')}</details>`;
+      ${x.assets.map(a=>`<div class="asset"><a href="${a.url}">⬇ ${esc(a.name)}</a><span>${noteOf(a)}${size(a.size)} · ${a.downloads} dl</span></div>`).join('')}</details>`;
     h+='</div></details>';
   }
   h+=`<details data-rd="${esc(r.name)}"><summary>README</summary><div class="body" data-rb>Loading…</div></details>`;
