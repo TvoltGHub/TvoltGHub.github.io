@@ -45,26 +45,86 @@
    "repos/DownloadAIO/screens/3_Youtube_screen.png?v=1795948428"
   ]
  },
+ "Inkwell": {
+  "icon": "repos/Inkwell/icon.png?v=1797697068",
+  "notes": "",
+  "meta": {},
+  "files": [],
+  "screens": [
+   "repos/Inkwell/screens/1_Library_lock_screen.png?v=1797697088"
+  ]
+ },
  "LinkMerge": {
   "icon": "repos/LinkMerge/icon.ico?v=1796977610",
   "notes": "",
   "meta": {},
   "files": [],
-  "screens": []
+  "screens": [
+   "repos/LinkMerge/screens/1_Download_screen.png?v=1797697062",
+   "repos/LinkMerge/screens/2_Role_screen.png?v=1797697062"
+  ]
  },
  "Ludaro": {
   "icon": "repos/Ludaro/icon.ico?v=1796122044",
   "notes": "",
+  "meta": {
+   "game": false
+  },
+  "files": [],
+  "screens": [
+   "repos/Ludaro/screens/1_Library_screen.png?v=1797697062",
+   "repos/Ludaro/screens/2_Favorites_screen.png?v=1797697062"
+  ]
+ },
+ "PinchGrid": {
+  "icon": "repos/PinchGrid/icon.ico?v=1797697068",
+  "notes": "",
   "meta": {},
   "files": [],
-  "screens": []
+  "screens": [
+   "repos/PinchGrid/screens/1_Snap_screen.png?v=1797697064",
+   "repos/PinchGrid/screens/2_TwoHands_screen.png?v=1797697064",
+   "repos/PinchGrid/screens/3_Calibrate_screen.png?v=1797697064"
+  ]
+ },
+ "SandboxGame": {
+  "icon": "repos/SandboxGame/icon.png?v=1797697068",
+  "notes": "",
+  "meta": {
+   "game": true
+  },
+  "files": [],
+  "screens": [
+   "repos/SandboxGame/screens/1_Lobby_screen.png?v=1797697064",
+   "repos/SandboxGame/screens/2_GiantSmash_screen.png?v=1797697064",
+   "repos/SandboxGame/screens/3_Zombies_screen.png?v=1797697064",
+   "repos/SandboxGame/screens/4_Lava_screen.png?v=1797697064",
+   "repos/SandboxGame/screens/5_TowerDefense_screen.png?v=1797697066"
+  ]
+ },
+ "Settling": {
+  "icon": "repos/Settling/icon.png?v=1797697068",
+  "notes": "",
+  "meta": {
+   "game": true
+  },
+  "files": [],
+  "screens": [
+   "repos/Settling/screens/1_Watching_screen.png?v=1797697066",
+   "repos/Settling/screens/2_Woods_screen.png?v=1797697066",
+   "repos/Settling/screens/3_Tree_screen.png?v=1797697068"
+  ]
  },
  "Thornwick": {
   "icon": "repos/Thornwick/icon.ico?v=1796977612",
   "notes": "",
   "meta": {},
   "files": [],
-  "screens": []
+  "screens": [
+   "repos/Thornwick/screens/1_Town_screen.png?v=1797697062",
+   "repos/Thornwick/screens/2_Raid_screen.png?v=1797697062",
+   "repos/Thornwick/screens/3_Start_screen.png?v=1797697062"
+  ]
  },
  "Veilkey": {
   "icon": "repos/Veilkey/icon.ico?v=1796380544",
@@ -85,6 +145,9 @@
   "notes": "",
   "meta": {},
   "files": [],
-  "screens": []
+  "screens": [
+   "repos/ViewBridge/screens/1_Host_screen.png?v=1797697062",
+   "repos/ViewBridge/screens/2_Role_screen.png?v=1797697062"
+  ]
  }
 }
