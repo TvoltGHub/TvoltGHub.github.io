@@ -227,15 +227,19 @@ const ls={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set
 let tab=ls.get('hub-tab','apps');if(tab!=='games')tab='apps';let plat=ls.get('hub-plat','all');if(!PLATS.some(p=>p[0]===plat))plat='all';let sortv=ls.get('hub-sort','dl');
 const GH_USER='tuscanvolt-svg',SITE_NAME='TvoltG Hub',SHOW_FORKS=false;
 const GH_TOKEN=(window.HUB_TOKEN||'').trim();
-async function gh(url,ttl){
-  // Cached in the browser for a few seconds only. After that it asks GitHub "has this changed?" (ETag): an unchanged answer (304) is
-  // free and does not count against GitHub's 60-requests-an-hour limit, so we can check often without running out.
+// Without a token GitHub allows 60 requests an hour per connection, and "nothing changed" answers (304) count too. One full refresh is one
+// request for the list plus one per repo, so: list every 5 minutes, releases every 30 minutes or as soon as the list shows a new push.
+const T_LIST=GH_TOKEN?10:300,T_REL=GH_TOKEN?10:1800;
+let ghWait=+ls.get('gh-wait',0)||0; // limit reached: don't ask again before this time
+async function gh(url,ttl,mark=''){
   const k='gh:'+url;let c=null;try{c=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
-  if(c&&Date.now()-c.t<ttl*1000)return c.d;
-  const save=(d,e)=>{try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d,e}))}catch(_){}};
+  if(c&&(c.m||'')===mark&&Date.now()-c.t<ttl*1000)return c.d;
+  if(Date.now()<ghWait){if(c)return c.d;throw 0}
+  const save=(d,e)=>{try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d,e,m:mark}))}catch(_){}};
   const ask=tok=>{const H={Accept:'application/vnd.github+json'};if(c&&c.e)H['If-None-Match']=c.e;if(tok)H.Authorization='Bearer '+tok;return fetch(url,{headers:H,cache:'no-cache'})};
   try{let r=GH_TOKEN?await ask(GH_TOKEN).catch(()=>null):null;
     if(!r||r.status===401||r.status===403)r=await ask('');
+    if((r.status===403||r.status===429)&&r.headers.get('X-RateLimit-Remaining')==='0'){ghWait=Math.min(+r.headers.get('X-RateLimit-Reset')*1000||0,Date.now()+36e5);ls.set('gh-wait',ghWait)}
     if(r.status===304&&c){save(c.d,c.e);return c.d}
     if(r.status===404)throw {nf:1};if(!r.ok)throw 0;const d=await r.json();
     save(d,r.headers.get('ETag')||'');return d}
@@ -245,7 +249,7 @@ let LOCAL=null;
 async function localIdx(){if(LOCAL)return LOCAL;try{const j=await (await fetch('repos/index.json?'+Date.now())).json();LOCAL={};for(const k in j)LOCAL[k.toLowerCase()]=j[k]}catch(e){LOCAL={}}return LOCAL}
 async function apiRepos(){
   let out=[],page=1;
-  while(page<=5){const ch=await gh(`https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=updated&page=${page}`,10);out=out.concat(ch);if(ch.length<100)break;page++}
+  while(page<=5){const ch=await gh(`https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=updated&page=${page}`,T_LIST);out=out.concat(ch);if(ch.length<100)break;page++}
   const L=await localIdx();const res=[];
   for(const r of out){
     if(r.fork&&!SHOW_FORKS)continue;
@@ -257,17 +261,17 @@ async function apiRepos(){
   res.sort((a,b)=>a.order-b.order||a.display_name.toLowerCase().localeCompare(b.display_name.toLowerCase()));
   return res;
 }
-async function apiReleases(n){
-  const d=await gh(`https://api.github.com/repos/${GH_USER}/${n}/releases?per_page=100`,10);
+async function apiReleases(n,pushed){
+  const d=await gh(`https://api.github.com/repos/${GH_USER}/${n}/releases?per_page=100`,T_REL,pushed);
   return d.filter(r=>!r.draft).map(r=>({tag:r.tag_name,name:r.name||r.tag_name,body:r.body||'',date:r.published_at,prerelease:!!r.prerelease,url:r.html_url,assets:(r.assets||[]).filter(a=>!/^(version|android_version|linux_version)\.json$/i.test(a.name)).map(a=>({name:a.name,size:a.size,url:a.browser_download_url,downloads:a.download_count}))})).sort((a,b)=>new Date(b.date)-new Date(a.date)); // GitHub's own order can put an older release first
 }
 async function apiReadme(n){
-  try{const d=await gh(`https://api.github.com/repos/${GH_USER}/${n}/readme`,120);
+  try{const d=await gh(`https://api.github.com/repos/${GH_USER}/${n}/readme`,1800);
     const b=atob(d.content.replace(/\n/g,''));const t=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));return {text:t,url:d.html_url}}
   catch(e){if(e&&e.nf)return {text:'',url:''};throw e}
 }
 // a new release often does not change the repo list itself, so also compare each repo's releases (tags and files) to know when to redraw
-async function relSig(r){const o=[];await Promise.all(r.map(async x=>{try{const d=await apiReleases(x.name);o.push(x.name+':'+d.map(z=>z.tag+z.assets.map(a=>a.name+a.size).join(',')).join('|'))}catch(e){}}));return o.sort().join(';')}
+async function relSig(r){const o=[];await Promise.all(r.map(async x=>{try{const d=await apiReleases(x.name,x.updated);o.push(x.name+':'+d.map(z=>z.tag+z.assets.map(a=>a.name+a.size).join(',')).join('|'))}catch(e){}}));return o.sort().join(';')}
 async function load(){
   try{
     const r=await apiRepos();
@@ -360,11 +364,12 @@ $('#hubqr').onclick=()=>qrShow($('#title').textContent,location.href.split('#')[
 $('#sort').value=sortv;$('#sort').onchange=e=>{sortv=e.target.value;ls.set('hub-sort',sortv);view()};
 mkChips();mkTabs();
 async function fillReleases(r,el){
-  let rel=[];try{rel=await apiReleases(r.name)}catch(e){}
+  let rel=[],fail=false;try{rel=await apiReleases(r.name,r.updated)}catch(e){fail=!(e&&e.nf)}
   if(!Array.isArray(rel))rel=[];
   const latest=rel.find(x=>!x.prerelease)||rel[0];
   const v=el.querySelector('[data-v]'),b=el.querySelector('[data-b]'),sb=el.querySelector('[data-s]'),more=el.querySelector('[data-more]');
-  v.textContent=latest?latest.tag:'No releases';
+  v.textContent=latest?latest.tag:fail?'Releases on GitHub':'No releases';
+  if(fail)b.innerHTML=`<a class="btn" href="${r.html_url}/releases" target="_blank" rel="noopener">⬇ Downloads on GitHub</a>`;
   const dl=rel.reduce((n,x)=>n+x.assets.reduce((m,a)=>m+a.downloads,0),0);totals[r.name]=dl;foot();
   const plats=[...new Set(((latest&&latest.assets)||[]).map(platOf).filter(Boolean))];
   RL[r.name]={dl,date:latest&&latest.date,plats};
@@ -489,6 +494,7 @@ function setSub(t){subT=t;if(subDone){$('#sub').textContent=t;return}if(subI)ret
       else if(m)e.preventDefault();
       return;
     }
+    if(!e.key)return; // autofill sends key events without a key
     i=(e.key.toLowerCase()===K[i].toLowerCase())?i+1:(e.key===K[0]?1:0);
     if(i===K.length){i=0;open()}
   });
