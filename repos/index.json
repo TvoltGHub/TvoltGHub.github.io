@@ -34,6 +34,20 @@
    "repos/Diskora/screens/4_FolderPhone_screen.png?v=1795950642"
   ]
  },
+ "Downline": {
+  "icon": "repos/Downline/icon.png?v=1797977716",
+  "notes": "",
+  "meta": {
+   "game": true
+  },
+  "files": [],
+  "screens": [
+   "repos/Downline/screens/1_Cage_screen.png?v=1798594300",
+   "repos/Downline/screens/2_GoblinShark_screen.png?v=1798594300",
+   "repos/Downline/screens/3_Seabed_screen.png?v=1798594300",
+   "repos/Downline/screens/4_Surface_screen.png?v=1798594300"
+  ]
+ },
  "DownloadAIO": {
   "icon": "repos/DownloadAIO/icon.ico?v=1795908918",
   "notes": "",
@@ -46,13 +60,13 @@
   ]
  },
  "Inkwell": {
-  "icon": "repos/Inkwell/icon.png?v=1797697068",
+  "icon": null,
   "notes": "",
-  "meta": {},
+  "meta": {
+   "hidden": true
+  },
   "files": [],
-  "screens": [
-   "repos/Inkwell/screens/1_Library_lock_screen.png?v=1797697088"
-  ]
+  "screens": []
  },
  "LinkMerge": {
   "icon": "repos/LinkMerge/icon.ico?v=1796977610",
@@ -65,16 +79,13 @@
   ]
  },
  "Ludaro": {
-  "icon": "repos/Ludaro/icon.ico?v=1796122044",
+  "icon": null,
   "notes": "",
   "meta": {
-   "game": false
+   "hidden": true
   },
   "files": [],
-  "screens": [
-   "repos/Ludaro/screens/1_Library_screen.png?v=1797697062",
-   "repos/Ludaro/screens/2_Favorites_screen.png?v=1797697062"
-  ]
+  "screens": []
  },
  "PinchGrid": {
   "icon": "repos/PinchGrid/icon.ico?v=1797697068",
