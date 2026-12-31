@@ -1,4 +1,19 @@
 {
+ "Airtime": {
+  "icon": "repos/Airtime/icon.png?v=1798695262",
+  "notes": "",
+  "meta": {
+   "game": true
+  },
+  "files": [],
+  "screens": [
+   "repos/Airtime/screens/1_Volcano_screen.png?v=1798696710",
+   "repos/Airtime/screens/2_Dino_screen.png?v=1798696712",
+   "repos/Airtime/screens/3_Arctic_screen.png?v=1798696712",
+   "repos/Airtime/screens/4_Moon_screen.png?v=1798696712",
+   "repos/Airtime/screens/5_Haunted_screen.png?v=1798696712"
+  ]
+ },
  "Auto-Clicker": {
   "icon": "repos/Auto-Clicker/icon.ico?v=1795908918",
   "notes": "",
